@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subhan Mail</title>
+
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+
+body{
+background:linear-gradient(135deg,#0f172a,#020617);
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:15px;
+color:white;
+}
+
+.card{
+width:100%;
+max-width:750px;
+background:#111827;
+padding:25px;
+border-radius:20px;
+box-shadow:0 0 40px rgba(0,0,0,0.6);
+}
+
+h1{
+text-align:center;
+color:#38bdf8;
+margin-bottom:15px;
+}
+
+input{
+width:100%;
+padding:15px;
+border-radius:12px;
+border:none;
+background:#1f2937;
+color:white;
+font-size:18px;
+text-align:center;
+margin-bottom:12px;
+}
+
+.buttons{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+
+button{
+flex:1;
+padding:14px;
+border:none;
+border-radius:12px;
+font-weight:bold;
+cursor:pointer;
+color:white;
+}
+
+.new{background:#06b6d4}
+.copy{background:#22c55e}
+.inbox{background:#a855f7}
+
+button:hover{transform:scale(1.05)}
+
+#status{
+text-align:center;
+margin-top:10px;
+color:#94a3b8;
+font-size:14px;
+}
+
+#box{
+margin-top:15px;
+background:#0f172a;
+padding:15px;
+border-radius:15px;
+height:300px;
+overflow:auto;
+}
+
+.mail{
+background:#111827;
+padding:12px;
+margin-bottom:10px;
+border-left:4px solid #38bdf8;
+border-radius:10px;
+}
+
+.payment{
+margin-top:20px;
+background:#1f2937;
+padding:15px;
+border-radius:15px;
+text-align:center;
+}
+
+.price{
+color:#facc15;
+font-size:20px;
+font-weight:bold;
+margin-top:10px;
+}
+
+.number{
+color:#22c55e;
+font-size:18px;
+font-weight:bold;
+margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>📧 Subhan Mail</h1>
+
+<input id="email" readonly>
+
+<div class="buttons">
+<button class="new" onclick="generate()">New Email</button>
+<button class="copy" onclick="copyEmail()">Copy</button>
+<button class="inbox" onclick="loadInbox()">Inbox</button>
+</div>
+
+<div id="status">Ready...</div>
+
+<div id="box">Inbox empty...</div>
+
+<div class="payment">
+
+<h2>💎 Premium Access</h2>
+
+<div class="price">1 Email = 5 PKR</div>
+
+<div class="number">JazzCash: 03278706553</div>
+
+</div>
+
+</div>
+
+<script>
+
+let login="";
+let domain="1secmail.com";
+
+function generate(){
+login="subhan"+Math.random().toString(36).substring(2,8);
+document.getElementById("email").value=login+"@"+domain;
+document.getElementById("status").innerText="New email created";
+document.getElementById("box").innerHTML="Inbox empty...";
+}
+
+function copyEmail(){
+navigator.clipboard.writeText(document.getElementById("email").value);
+document.getElementById("status").innerText="Copied";
+}
+
+async function loadInbox(){
+
+let box=document.getElementById("box");
+box.innerHTML="Loading...";
+
+try{
+
+let res=await fetch(`https://www.1secmail.com/api/v1/?action=getMessages&login=${login}&domain=${domain}`);
+let data=await res.json();
+
+if(data.length===0){
+box.innerHTML="No emails yet";
+return;
+}
+
+box.innerHTML="";
+
+for(let m of data){
+
+let msg=await fetch(`https://www.1secmail.com/api/v1/?action=readMessage&login=${login}&domain=${domain}&id=${m.id}`);
+let d=await msg.json();
+
+box.innerHTML+=`
+<div class="mail">
+<b>From:</b> ${m.from}<br><br>
+<b>Subject:</b> ${m.subject}<br><br>
+${d.body || d.htmlBody || ""}
+</div>`;
+}
+
+document.getElementById("status").innerText="Updated";
+
+}catch(e){
+box.innerHTML="Error loading inbox";
+}
+
+}
+
+/* auto refresh */
+setInterval(()=>{
+if(login) loadInbox();
+},15000);
+
+/* start */
+generate();
+
+</script>
+
+</body>
+</html>
